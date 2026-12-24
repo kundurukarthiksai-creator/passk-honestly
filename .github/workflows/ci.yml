@@ -27,3 +27,5 @@ jobs:
         run: |
           printf 'n,c\n10,5\n10,6\n10,4\n' > /tmp/runs.csv
           passk /tmp/runs.csv --k 1 2 --n-boot 200
+          passk compare examples/system-a.csv examples/system-b.csv --k 2 --n-boot 200
+          passk decompose examples/system-a.csv
