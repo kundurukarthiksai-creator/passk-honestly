@@ -35,6 +35,50 @@ Or from the command line, with a CSV of `n,c` rows (or the JSON format in the CL
 passk runs.csv --k 1 2 4
 ```
 
+## The comparison layer (Week 2)
+
+Single-system numbers cannot answer the questions people actually ask of a leaderboard. Week 2 adds three tools, all over runs files validated against the documented format in [docs/runs-format.md](docs/runs-format.md) (`problem_id,n,c` plus optional `cost_usd` and `tokens` columns; invalid files are refused with the row and rule named):
+
+- **Paired comparison** (`passk compare a.csv b.csv --k 2`): both systems must cover exactly the same problem ids, or the command errors out naming the mismatched ids. Problems are resampled in pairs, so the interval on the difference B − A reflects problem-set noise only, and the report states plainly whether the interval excludes zero.
+- **Variance decomposition** (`passk decompose runs.csv`): splits the observed spread of per-problem success rates into across-problem variance (genuine difficulty differences) and within-problem variance (binomial sampling noise from finite runs), with a plain-language summary of which lever would change the picture: more runs, or more problems.
+- **Cost-adjusted success**: when a runs file carries `cost_usd` and/or `tokens` for every problem, the estimate command also reports observed successes per dollar and per 1k tokens. When cost data is absent or partial, it prints "unavailable" with the reason. Cost numbers are never estimated or filled in.
+
+### Worked example
+
+The repo ships two small example runs files, `examples/system-a.csv` and `examples/system-b.csv`: the same 8 problems, 10 attempts each, with cost and token columns. System B scores higher and costs more per problem. Everything below is the commands' actual output (seed 0):
+
+```bash
+passk examples/system-a.csv --k 1 2
+```
+```
+problems: 8  attempts: 80  successes: 44
+k=1: pass@k = 0.550 [0.388, 0.700]   pass^k = 0.550 [0.388, 0.700]
+  Cost-adjusted success: 13.29 observed successes per dollar, 1.329 mean pass@k (k=1) per dollar per problem; 0.31 observed successes per 1k tokens, 0.031 mean pass@k (k=1) per 1k tokens per problem.
+k=2: pass@k = 0.767 [0.617, 0.900]   pass^k = 0.333 [0.161, 0.506]
+  Cost-adjusted success: 13.29 observed successes per dollar, 1.853 mean pass@k (k=2) per dollar per problem; 0.31 observed successes per 1k tokens, 0.043 mean pass@k (k=2) per 1k tokens per problem.
+```
+
+```bash
+passk compare examples/system-a.csv examples/system-b.csv --k 2
+```
+```
+pass@k (k=2) over 8 shared problems: A = 0.767, B = 0.886, B - A = +0.119 [+0.047, +0.197] (95% paired bootstrap): the interval excludes zero, so the gap is distinguishable from problem-set noise at this confidence level.
+pass^k (k=2) over 8 shared problems: A = 0.333, B = 0.464, B - A = +0.131 [+0.067, +0.183] (95% paired bootstrap): the interval excludes zero, so the gap is distinguishable from problem-set noise at this confidence level.
+```
+
+```bash
+passk decompose examples/system-a.csv
+```
+```
+problems: 8  mean success rate: 0.550
+observed variance of per-problem rates: 0.0600
+  across-problem (difficulty): 0.0405
+  within-problem (sampling):   0.0195
+Of the observed spread in per-problem success rates, about 68% comes from problems genuinely differing in difficulty and about 32% is sampling noise from finite runs per problem. The spread is mostly real difficulty differences, so more runs per problem would change the picture little; more problems would.
+```
+
+On only 8 problems these intervals are wide and the verdicts are fragile; that is the honest state of most published comparisons too, which is why the sample size is printed in every report.
+
 ## What the estimators are
 
 Both estimators are unbiased and computed from counts alone, using exact combinatorics (draws without replacement):
@@ -50,10 +94,12 @@ What this is: the estimation layer. It takes per-problem attempt counts that som
 
 What it is not: it does not run agents, call models, or judge outputs. It assumes trials of a problem are independent and identically distributed; if your harness has correlated failures (shared state, cached answers, rate-limit storms), the intervals will be narrower than the truth, and the library will not warn you. The core depends only on NumPy and SciPy, deliberately.
 
+Week 2 limits, stated plainly: the paired bootstrap resamples problems, so it measures problem-set noise, not run-to-run noise within a problem; a comparison over few problems will (correctly) come back wide. The variance decomposition is the standard random-effects split of the rates `c/n`; with one trial per problem it is uninformative by construction, and the summary says so instead of printing shares. Cost-adjusted success is only as honest as the cost columns a harness records, and the library computes it only from complete cost data, never from partial columns.
+
 ## Roadmap
 
-- **Week 1 (this build):** core estimators, Wilson and bootstrap intervals, CLI, known-value tests.
-- **Week 2:** the comparison layer: paired comparisons across systems, variance decomposition (task difficulty vs run noise vs system), cost-adjusted success, and a documented runs-file format spec for other harnesses.
+- **Week 1:** core estimators, Wilson and bootstrap intervals, CLI, known-value tests.
+- **Week 2 (this build):** the comparison layer: paired comparisons across systems, variance decomposition (difficulty vs sampling noise), cost-adjusted success, and a documented runs-file format spec for other harnesses.
 - **Week 3:** the reproduction study: re-analyse public multi-run leaderboard data and quantify how many adjacent ranking positions are actually distinguishable, written up as a dated report with reproducible notebooks.
 - **Week 4:** PyPI v0.1.0, docs page, tagged release, and the study's headline finding leading this README.
 
