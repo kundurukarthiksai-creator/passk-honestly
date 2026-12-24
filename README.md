@@ -79,6 +79,10 @@ Of the observed spread in per-problem success rates, about 68% comes from proble
 
 On only 8 problems these intervals are wide and the verdicts are fragile; that is the honest state of most published comparisons too, which is why the sample size is printed in every report.
 
+## Studies
+
+- **[First reproduction study](studies/first-reproduction.md)** (2026-12-24): passk turned on τ-bench's own published trajectories (Sierra Research, pinned commit, per-trial data shipped in the benchmark repo). On τ-bench's own published runs, Sonnet's retail lead over GPT-4o is real at pass^1 but not distinguishable at pass^4, and on airline none of the gaps between the two models is distinguishable from task-set noise. Every number regenerates with `python studies/reproduce.py`, and the script validates its extraction against the repo's published figures before analysing anything.
+
 ## What the estimators are
 
 Both estimators are unbiased and computed from counts alone, using exact combinatorics (draws without replacement):
@@ -100,7 +104,7 @@ Week 2 limits, stated plainly: the paired bootstrap resamples problems, so it me
 
 - **Week 1:** core estimators, Wilson and bootstrap intervals, CLI, known-value tests.
 - **Week 2 (this build):** the comparison layer: paired comparisons across systems, variance decomposition (difficulty vs sampling noise), cost-adjusted success, and a documented runs-file format spec for other harnesses.
-- **Week 3:** the reproduction study: re-analyse public multi-run leaderboard data and quantify how many adjacent ranking positions are actually distinguishable, written up as a dated report with reproducible notebooks.
+- **Week 3 (study landed early, 2026-12-24):** the first reproduction study, above: τ-bench's published trajectories re-analysed, with a reproducible script instead of a notebook. Remaining Week 3 item: a second study on a leaderboard whose per-trial data is not public, documenting exactly where the recompute stops.
 - **Week 4:** PyPI v0.1.0, docs page, tagged release, and the study's headline finding leading this README.
 
 ## Licence
