@@ -1,0 +1,9 @@
+rank,agent,entry,date,resolved_pct,instances,resolved_count,attempts,team_checked,per_instance_details
+1,Sonar Foundation Agent,Sonar Foundation Agent + Claude 4.5 Opus,2025-12-05,79.2,500,396,1,false,no
+2,live-SWE-agent,live-SWE-agent + Claude 4.5 Opus medium (20251101),2025-12-15,79.2,500,396,1,false,no
+3,TRAE,TRAE + Doubao-Seed-Code,2025-09-28,78.8,500,394,2+,false,no
+4,live-SWE-agent,live-SWE-agent + Gemini 3 Pro Preview (2025-11-18),2025-11-20,77.4,500,387,1,false,no
+5,EPAM AI/Run Developer Agent,EPAM AI/Run Developer Agent v20250719 + Claude 4 Sonnet,2025-08-04,76.8,500,384,2+,false,no
+6,Atlassian Rovo Dev,Atlassian Rovo Dev (2025-09-02),2025-09-02,76.8,500,384,2,false,no
+7,mini-SWE-agent,Claude 4.5 Opus (high),2026-02-17,76.8,500,384,1,not recorded,yes
+8,ACoder,ACoder,2025-08-19,76.4,500,382,2+,false,no
