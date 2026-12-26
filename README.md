@@ -82,6 +82,7 @@ On only 8 problems these intervals are wide and the verdicts are fragile; that i
 ## Studies
 
 - **[First reproduction study](studies/first-reproduction.md)** (2026-12-24): passk turned on τ-bench's own published trajectories (Sierra Research, pinned commit, per-trial data shipped in the benchmark repo). On τ-bench's own published runs, Sonnet's retail lead over GPT-4o is real at pass^1 but not distinguishable at pass^4, and on airline none of the gaps between the two models is distinguishable from task-set noise. Every number regenerates with `python studies/reproduce.py`, and the script validates its extraction against the repo's published figures before analysing anything.
+- **[Second reproduction study](studies/second-reproduction.md)** (2026-12-25): an audit of SWE-bench Verified, a flagship board that publishes one number per entry and no per-trial data. The top-8 spread is 2.8 points while each entry's own Wilson interval is about 7 points wide; the rank 1 vs rank 3 gap is 2 instances and cannot be significant under any arrangement of the hidden per-instance data, and the leader's pass^4 is only bounded, in [0.394, 0.792], never measured. Every number regenerates with `python studies/reproduce_second.py` from the shipped top-8 CSV.
 
 ## What the estimators are
 
