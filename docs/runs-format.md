@@ -5,6 +5,11 @@ and this library. The harness runs each problem repeatedly and records
 the counts; the library validates the file against this spec and refuses
 anything that does not conform, with an error naming the row and the rule.
 
+> Harnesses that log one row per individual trial instead of counts,
+> with several systems in one file, should use the per-trial format in
+> [trials-format.md](trials-format.md), which `passk report` aggregates
+> into this format's counts.
+
 ## Records
 
 One record per problem, with these fields:
