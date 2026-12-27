@@ -79,6 +79,35 @@ Of the observed spread in per-problem success rates, about 68% comes from proble
 
 On only 8 problems these intervals are wide and the verdicts are fragile; that is the honest state of most published comparisons too, which is why the sample size is printed in every report.
 
+## The per-trial front end: `passk report`
+
+The aggregate format above asks a harness to do its own counting. Harnesses more often log one row per trial, several systems in one file. `passk report` takes that file (CSV or JSONL, specified in [docs/trials-format.md](docs/trials-format.md)): fields `system`, `task`, `trial`, `success`, and an optional per-trial `cost_usd`. It validates strictly (a trial recorded twice is refused, a `success` value it cannot read is refused, nothing is silently coerced), aggregates each system's rows into the same per-problem counts, and prints per-system pass@k and pass^k with intervals, cost-adjusted success when the cost data is complete, and a paired comparison for each pair of systems whose task sets match. A pair whose task sets differ gets its comparison printed as unavailable, with the mismatched tasks named, never a quiet comparison over the intersection. A k larger than any task's trial count fails the whole command before anything is printed, naming the task that falls short.
+
+The repo ships a small complete example, `examples/trials-example.csv` (two systems, 4 tasks, 5 trials each). Its actual output (seed 0):
+
+```bash
+passk report examples/trials-example.csv --k 1 2
+```
+```
+system: baseline  problems: 4  attempts: 20  successes: 11
+k=1: pass@k = 0.550 [0.300, 0.850]   pass^k = 0.550 [0.300, 0.850]
+  Cost-adjusted success: 50.00 observed successes per dollar, 10.000 mean pass@k (k=1) per dollar per problem.
+k=2: pass@k = 0.750 [0.525, 0.950]   pass^k = 0.350 [0.050, 0.775]
+  Cost-adjusted success: 50.00 observed successes per dollar, 13.636 mean pass@k (k=2) per dollar per problem.
+system: candidate  problems: 4  attempts: 20  successes: 14
+k=1: pass@k = 0.700 [0.500, 0.900]   pass^k = 0.700 [0.500, 0.900]
+  Cost-adjusted success: 50.00 observed successes per dollar, 10.000 mean pass@k (k=1) per dollar per problem.
+k=2: pass@k = 0.900 [0.775, 1.000]   pass^k = 0.500 [0.200, 0.825]
+  Cost-adjusted success: 50.00 observed successes per dollar, 12.857 mean pass@k (k=2) per dollar per problem.
+paired comparison: candidate (B) minus baseline (A)
+pass@k (k=1) over 4 shared problems: A = 0.550, B = 0.700, B - A = +0.150 [+0.050, +0.200] (95% paired bootstrap): the interval excludes zero, so the gap is distinguishable from problem-set noise at this confidence level.
+pass^k (k=1) over 4 shared problems: A = 0.550, B = 0.700, B - A = +0.150 [+0.050, +0.200] (95% paired bootstrap): the interval excludes zero, so the gap is distinguishable from problem-set noise at this confidence level.
+pass@k (k=2) over 4 shared problems: A = 0.750, B = 0.900, B - A = +0.150 [+0.050, +0.250] (95% paired bootstrap): the interval excludes zero, so the gap is distinguishable from problem-set noise at this confidence level.
+pass^k (k=2) over 4 shared problems: A = 0.350, B = 0.500, B - A = +0.150 [+0.050, +0.250] (95% paired bootstrap): the interval excludes zero, so the gap is distinguishable from problem-set noise at this confidence level.
+```
+
+Four tasks is a toy, and the tidy intervals above are what a toy buys: the candidate beats the baseline by exactly one success on every task, so the paired differences barely vary. The end-to-end test in `tests/test_trials.py` runs the same command on a trials file derived from the first study's τ-bench data (115 tasks) and reproduces that study's headline comparison exactly.
+
 ## Studies
 
 - **[First reproduction study](studies/first-reproduction.md)** (2026-12-24): passk turned on τ-bench's own published trajectories (Sierra Research, pinned commit, per-trial data shipped in the benchmark repo). On τ-bench's own published runs, Sonnet's retail lead over GPT-4o is real at pass^1 but not distinguishable at pass^4, and on airline none of the gaps between the two models is distinguishable from task-set noise. Every number regenerates with `python studies/reproduce.py`, and the script validates its extraction against the repo's published figures before analysing anything.
